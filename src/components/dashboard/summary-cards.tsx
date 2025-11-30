@@ -5,7 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Target, Weight, TrendingUp, TrendingDown } from "lucide-react";
+import { Target, Weight, TrendingUp, TrendingDown, CalendarDays } from "lucide-react";
+import { differenceInDays } from 'date-fns';
 
 type SummaryCardsProps = {
   goals: Goal[];
@@ -17,14 +18,16 @@ export function SummaryCards({ goals, weightData }: SummaryCardsProps) {
   const totalGoals = goals.length;
 
   const latestWeight = weightData.length > 0 ? weightData[weightData.length - 1].weight : 0;
-  const firstWeight = weightData.length > 0 ? weightData[0].weight : 0;
-  const weightChange = latestWeight - firstWeight;
+  const firstWeightEntry = weightData.length > 0 ? weightData[0] : null;
+  const weightChange = latestWeight && firstWeightEntry ? latestWeight - firstWeightEntry.weight : 0;
+  
+  const daysActive = firstWeightEntry ? differenceInDays(new Date(), firstWeightEntry.date) + 1 : 0;
 
   const WeightTrendIcon = weightChange <= 0 ? TrendingDown : TrendingUp;
-  const weightTrendColor = weightChange <= 0 ? "text-primary" : "text-destructive";
+  const weightTrendColor = weightChange < 0 ? "text-primary" : weightChange > 0 ? "text-destructive" : "text-muted-foreground";
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Goals Completed</CardTitle>
@@ -57,6 +60,18 @@ export function SummaryCards({ goals, weightData }: SummaryCardsProps) {
             {weightChange.toFixed(1)} kg
           </div>
           <p className="text-xs text-muted-foreground">Change since first entry</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Days Active</CardTitle>
+          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">
+            {daysActive}
+          </div>
+          <p className="text-xs text-muted-foreground">Days since your first entry</p>
         </CardContent>
       </Card>
     </div>
