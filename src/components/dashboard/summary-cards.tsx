@@ -29,7 +29,7 @@ export function SummaryCards({ goals, weightData, userData }: SummaryCardsProps)
 
   const calculateBmi = () => {
     if (!userData || !userData.height || !latestWeight) return 0;
-    const heightInMeters = userData.height / 100;
+    const heightInMeters = userData.height * 0.0254; // convert inches to meters
     return latestWeight / (heightInMeters * heightInMeters);
   };
   

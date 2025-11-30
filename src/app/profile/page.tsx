@@ -24,7 +24,7 @@ const profileFormSchema = z.object({
   name: z.string().min(2, {
     message: "Name must be at least 2 characters.",
   }),
-  height: z.coerce.number().min(50, "Please enter a realistic height.").max(250, "Please enter a realistic height."),
+  height: z.coerce.number().min(20, "Please enter a realistic height.").max(100, "Please enter a realistic height."),
   avatarUrl: z.string().url().optional(),
 })
 
@@ -130,9 +130,9 @@ function ProfilePageContents() {
                       name="height"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Height (cm)</FormLabel>
+                          <FormLabel>Height (in)</FormLabel>
                           <FormControl>
-                            <Input type="number" placeholder="Your height in cm" {...field} disabled={isLoading} />
+                            <Input type="number" placeholder="Your height in inches" {...field} disabled={isLoading} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
