@@ -140,8 +140,8 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId) && userHasValidIdOnCreate(userId);
-      allow update: if isExistingOwner(userId) && userHasImmutableId();
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
 
       /**
        * @description Rules for user Goals. A user has full control over their
