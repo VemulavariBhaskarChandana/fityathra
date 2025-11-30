@@ -28,6 +28,10 @@
           "type": "string",
           "format": "uri",
           "description": "URL of the user's avatar image."
+        },
+        "height": {
+          "type": "number",
+          "description": "User's height in centimeters."
         }
       },
       "required": ["id", "email", "name", "registrationDate"]

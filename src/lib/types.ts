@@ -15,3 +15,12 @@ export interface Goal {
     weight: number;
     createdAt: Timestamp;
   }
+
+  export interface User {
+    id: string;
+    email: string;
+    name: string;
+    registrationDate: Timestamp;
+    avatarUrl: string;
+    height?: number;
+  }

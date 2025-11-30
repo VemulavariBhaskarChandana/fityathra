@@ -47,6 +47,7 @@ export default function RegisterPage() {
         email: user.email,
         registrationDate: serverTimestamp(),
         avatarUrl: defaultAvatar?.imageUrl || '',
+        height: 0,
       }, { merge: true })
 
       router.push('/')

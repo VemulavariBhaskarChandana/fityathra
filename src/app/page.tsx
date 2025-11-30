@@ -7,7 +7,7 @@ import {
   writeBatch,
   Timestamp,
 } from 'firebase/firestore'
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase'
+import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase'
 import { isSameDay, startOfDay } from 'date-fns'
 
 import { DashboardHeader } from '@/components/dashboard/header'
@@ -31,6 +31,11 @@ function DashboardContents() {
   , [firestore, user]);
   const { data: weightData, isLoading: weightLoading } = useCollection(weightLogsRef);
   
+  const userDocRef = useMemoFirebase(() =>
+    user ? doc(firestore, 'users', user.uid) : null
+  , [firestore, user]);
+  const { data: userData } = useDoc(userDocRef);
+
   // This effect handles resetting the goals daily
   useEffect(() => {
     if (!goals || !user || !firestore) return;
@@ -66,7 +71,7 @@ function DashboardContents() {
     <div className="flex flex-col min-h-screen bg-background">
       <DashboardHeader />
       <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-8">
-        <SummaryCards goals={goals || []} weightData={sortedWeightData} />
+        <SummaryCards goals={goals || []} weightData={sortedWeightData} userData={userData} />
         <div className="grid gap-8 grid-cols-1 lg:grid-cols-5">
           <div className="lg:col-span-3">
              <DailyGoals goals={goals || []} goalsRef={goalsRef} />
