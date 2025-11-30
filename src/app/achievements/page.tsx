@@ -55,7 +55,7 @@ function AchievementsPageContents() {
                                 <div
                                 key={achievement.id}
                                 className={cn(
-                                    "flex flex-col items-center justify-center p-4 border rounded-lg text-center transition-all",
+                                    "flex flex-col items-center justify-center p-4 border rounded-lg text-center transition-all hover:scale-105 hover:shadow-lg",
                                     isEarned ? "bg-accent border-primary/50" : "bg-muted/50 text-muted-foreground"
                                 )}
                                 >
