@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { doc } from 'firebase/firestore'
-import { deleteUser } from 'firebase/auth'
+import { deleteUser, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth'
 import { useRouter } from 'next/navigation'
 import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from '@/firebase'
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates'
@@ -51,6 +51,7 @@ function ProfilePageContents() {
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteConfirmationText, setDeleteConfirmationText] = useState('')
+  const [password, setPassword] = useState('');
   
   const avatarPlaceholders = PlaceHolderImages.filter(p => p.id.startsWith('avatar-'))
 
@@ -92,17 +93,21 @@ function ProfilePageContents() {
   }
 
   const handleDeleteAccount = async () => {
-    if (!user || !userDocRef) return;
+    if (!user || !userDocRef || !user.email) return;
 
     setIsDeleting(true);
+
     try {
-      // First, delete Firestore data
-      // Note: This only deletes the user doc. Subcollections would need a Cloud Function for robust deletion.
+      // 1. Re-authenticate the user
+      const credential = EmailAuthProvider.credential(user.email, password);
+      await reauthenticateWithCredential(user, credential);
+
+      // 2. Delete Firestore data (non-blocking is fine here)
       deleteDocumentNonBlocking(userDocRef);
 
-      // Then, delete the user from Auth
+      // 3. Delete the user from Auth
       await deleteUser(user);
-
+      
       toast({
         title: "Account Deleted",
         description: "Your account has been permanently deleted.",
@@ -111,12 +116,24 @@ function ProfilePageContents() {
       router.push('/login');
     } catch (error: any) {
       console.error("Error deleting account:", error);
+      
+      let description = "An unexpected error occurred. Please try again.";
+      if (error.code === 'auth/wrong-password') {
+        description = "The password you entered is incorrect. Please try again.";
+      } else if (error.code === 'auth/requires-recent-login') {
+        description = "For security, you need to sign in again to delete your account. Please log out and log back in.";
+      }
+
       toast({
         variant: "destructive",
         title: "Error deleting account",
-        description: error.message || "An unexpected error occurred. You may need to log in again to complete this action.",
+        description: description,
       });
-      setIsDeleting(false);
+    } finally {
+        setIsDeleting(false);
+        // Reset state
+        setPassword('');
+        setDeleteConfirmationText('');
     }
   };
 
@@ -224,21 +241,36 @@ function ProfilePageContents() {
                   <AlertDialogHeader>
                     <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action is irreversible. All your data, including goals and weight logs, will be lost. To confirm, please type <strong>DELETE</strong> into the box below.
+                      This action is irreversible. All your data will be lost. To confirm, please enter your password and type <strong>DELETE</strong> below.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <Input
-                    type="text"
-                    value={deleteConfirmationText}
-                    onChange={(e) => setDeleteConfirmationText(e.target.value)}
-                    placeholder='Type "DELETE" to confirm'
-                    className="my-4"
-                  />
+                  <div className="space-y-4 my-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="password-confirm">Password</Label>
+                        <Input
+                          id="password-confirm"
+                          type="password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Enter your password"
+                        />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="delete-confirm">Confirmation Text</Label>
+                      <Input
+                        id="delete-confirm"
+                        type="text"
+                        value={deleteConfirmationText}
+                        onChange={(e) => setDeleteConfirmationText(e.target.value)}
+                        placeholder='Type "DELETE" to confirm'
+                      />
+                    </div>
+                  </div>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDeleteAccount}
-                      disabled={deleteConfirmationText !== 'DELETE' || isDeleting}
+                      disabled={deleteConfirmationText !== 'DELETE' || !password || isDeleting}
                       className={buttonVariants({ variant: 'destructive' })}
                     >
                       {isDeleting ? 'Deleting...' : 'Delete My Account'}
