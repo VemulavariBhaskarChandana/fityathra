@@ -2,6 +2,7 @@ import { Timestamp } from "firebase/firestore";
 
 export interface Goal {
     id: string;
+    userId: string;
     text: string;
     completed: boolean;
     icon: string;

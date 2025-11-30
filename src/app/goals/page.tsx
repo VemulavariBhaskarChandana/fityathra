@@ -82,9 +82,10 @@ function GoalsPageContents() {
   
   const handleAddGoal = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newGoalText.trim() || !goalsRef) return;
+    if (!newGoalText.trim() || !goalsRef || !user) return;
     
     addDocumentNonBlocking(goalsRef, {
+      userId: user.uid,
       text: newGoalText,
       completed: false,
       icon: newGoalIcon,
