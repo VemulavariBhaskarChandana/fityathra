@@ -8,7 +8,7 @@ import {
   Timestamp,
 } from 'firebase/firestore'
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase'
-import { isSameDay, startOfDay, subDays } from 'date-fns'
+import { isSameDay, startOfDay } from 'date-fns'
 
 import { DashboardHeader } from '@/components/dashboard/header'
 import { SummaryCards } from '@/components/dashboard/summary-cards'
@@ -31,13 +31,12 @@ function DashboardContents() {
   , [firestore, user]);
   const { data: weightData, isLoading: weightLoading } = useCollection(weightLogsRef);
   
-  // This effect handles resetting the goals daily and updating streaks
+  // This effect handles resetting the goals daily
   useEffect(() => {
     if (!goals || !user || !firestore) return;
 
     const batch = writeBatch(firestore);
     const today = startOfDay(new Date());
-    const yesterday = startOfDay(subDays(today, 1));
     let hasUpdates = false;
 
     goals.forEach((goal) => {
@@ -46,17 +45,6 @@ function DashboardContents() {
       // We only need to process goals that haven't been updated today.
       if (!goal.lastUpdated || !isSameDay(goal.lastUpdated.toDate(), today)) {
         hasUpdates = true;
-        
-        // If goal was completed, its lastCompleted date would be set.
-        const lastCompletedDate = goal.lastCompleted ? startOfDay(goal.lastCompleted.toDate()) : null;
-
-        // Reset streak if the goal wasn't completed yesterday.
-        if (!lastCompletedDate || !isSameDay(lastCompletedDate, yesterday)) {
-          if (goal.streak > 0) { // Only update if streak is not already 0
-             batch.update(goalRef, { streak: 0 });
-          }
-        }
-
         // Reset completion status for the new day.
         batch.update(goalRef, { completed: false, lastUpdated: Timestamp.now() });
       }

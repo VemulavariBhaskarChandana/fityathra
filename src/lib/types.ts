@@ -7,8 +7,6 @@ export interface Goal {
     completed: boolean;
     icon: string;
     lastUpdated: Timestamp;
-    streak: number;
-    lastCompleted: Timestamp | null;
   }
   
   export interface WeightEntry {

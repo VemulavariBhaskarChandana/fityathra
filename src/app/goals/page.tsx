@@ -5,7 +5,6 @@ import {
   collection,
   doc,
   serverTimestamp,
-  Timestamp,
 } from "firebase/firestore";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase'
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates'
@@ -23,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast'
-import { PlusCircle, Trash2, Target, GlassWater, Footprints, Carrot, BrainCircuit, Bed, Flame } from 'lucide-react'
+import { PlusCircle, Trash2, Target, GlassWater, Footprints, Carrot, BrainCircuit, Bed, Dumbbell, Coffee, Utensils } from 'lucide-react'
 import { type Goal } from '@/lib/types';
 import {
   Dialog,
@@ -48,6 +47,9 @@ const iconComponents: { [key: string]: React.ElementType } = {
   Carrot,
   BrainCircuit,
   Bed,
+  Dumbbell,
+  Coffee,
+  Utensils,
   Default: Target,
 };
 
@@ -55,6 +57,9 @@ const iconOptions = [
   { value: 'Default', label: 'Target', icon: Target },
   { value: 'Footprints', label: 'Steps', icon: Footprints },
   { value: 'GlassWater', label: 'Hydration', icon: GlassWater },
+  { value: 'Dumbbell', label: 'Gym / Workout', icon: Dumbbell },
+  { value: 'Coffee', label: 'Breakfast', icon: Coffee },
+  { value: 'Utensils', label: 'Lunch / Dinner', icon: Utensils },
   { value: 'Carrot', label: 'Nutrition', icon: Carrot },
   { value: 'Bed', label: 'Sleep', icon: Bed },
   { value: 'BrainCircuit', label: 'Mindfulness', icon: BrainCircuit },
@@ -90,8 +95,6 @@ function GoalsPageContents() {
       completed: false,
       icon: newGoalIcon,
       lastUpdated: serverTimestamp(),
-      streak: 0,
-      lastCompleted: null,
     });
     
     toast({
@@ -123,7 +126,7 @@ function GoalsPageContents() {
             <CardHeader>
               <CardTitle>Manage Your Goals</CardTitle>
               <CardDescription>
-                These are your recurring daily goals. They will reset every morning, but your streaks will be saved!
+                These are your recurring daily goals. They will reset every morning!
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -137,12 +140,6 @@ function GoalsPageContents() {
                             </div>
                             <div className="flex flex-col">
                                 <span className="font-medium">{goal.text}</span>
-                                {goal.streak > 0 && (
-                                    <div className="flex items-center gap-1 text-sm text-amber-500">
-                                        <Flame className="h-4 w-4" />
-                                        <span>{goal.streak} day streak</span>
-                                    </div>
-                                )}
                             </div>
                         </div>
                         <Button 
