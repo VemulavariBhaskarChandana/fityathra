@@ -76,7 +76,7 @@ function DashboardContents() {
           <div className="lg:col-span-3">
              <DailyGoals goals={goals || []} goalsRef={goalsRef} />
           </div>
-          <div className="lg-col-span-2">
+          <div className="lg:col-span-2">
             <WeightTracker weightData={sortedWeightData} weightLogsRef={weightLogsRef} />
           </div>
         </div>
