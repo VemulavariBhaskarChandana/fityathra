@@ -25,7 +25,6 @@ import * as z from "zod"
 import { PlusCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { awardAchievement } from "@/lib/award-achievement";
 import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
 
 type WeightTrackerProps = {
@@ -51,10 +50,6 @@ export function WeightTracker({ weightData, weightLogsRef }: WeightTrackerProps)
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   
-  const achievementsRef = useMemoFirebase(() => 
-    user ? collection(firestore, `users/${user.uid}/achievements`) : null
-  , [firestore, user]);
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -72,8 +67,6 @@ export function WeightTracker({ weightData, weightLogsRef }: WeightTrackerProps)
     };
     addDocumentNonBlocking(weightLogsRef, newEntry);
     
-    awardAchievement(achievementsRef, 'weight-watcher');
-
     form.reset({
         weight: values.weight,
         date: new Date(),

@@ -199,20 +199,6 @@ service cloud.firestore {
         allow update: if isExistingOwner(userId);
         allow delete: if isExistingOwner(userId);
       }
-       /**
-       * @description Rules for user Achievements. A user can read their own
-       *   achievements. Creation is handled by trusted logic (though rules
-       *   here allow client creation for simplicity), and they cannot be
-       *   updated or deleted.
-       * @path /users/{userId}/achievements/{achievementId}
-       */
-      match /achievements/{achievementId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId);
-        allow update: if false;
-        allow delete: if false;
-      }
     }
   }
 }

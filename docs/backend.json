@@ -28,15 +28,6 @@
           "type": "string",
           "format": "uri",
           "description": "URL of the user's avatar image."
-        },
-        "perfectDayStreak": {
-          "type": "number",
-          "description": "Count of consecutive days all goals were completed."
-        },
-        "lastPerfectDay": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The last date a user completed all their daily goals."
         }
       },
       "required": ["id", "email", "name", "registrationDate"]
@@ -152,28 +143,6 @@
         }
       },
       "required": ["id", "userId", "date", "weight", "unit"]
-    },
-    "UserAchievement": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserAchievement",
-      "type": "object",
-      "description": "Represents an achievement earned by a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "The ID of the achievement definition."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N UserAchievement)"
-        },
-        "achievedAt": {
-          "type": "string",
-          "description": "The date the achievement was earned.",
-          "format": "date-time"
-        }
-      },
-      "required": ["id", "userId", "achievedAt"]
     }
   },
   "auth": {
@@ -260,28 +229,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/users/{userId}/achievements/{achievementId}",
-        "definition": {
-          "entityName": "UserAchievement",
-          "schema": {
-            "$ref": "#/backend/entities/UserAchievement"
-          },
-          "description": "Stores achievements earned by a user. Path-based ownership enables secure access rules based on the `userId`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "achievementId",
-              "description": "The unique identifier for the achievement."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data and associated entities (Goals, DailyProgress, WeightLog, UserAchievement) are organized under the `/users/{userId}` path, enabling straightforward ownership-based security rules. This eliminates the need for complex `get()` calls in security rules and supports atomic operations. The structure also facilitates secure `list` operations through path-based ownership. Specifically, all Goals, DailyProgress entries, WeightLog entries, and UserAchievements for a user are stored under their respective user ID, making it easy to retrieve and manage data for a specific user without exposing data from other users.\n\n*   **Authorization Independence:** All data for a given user is nested under `/users/{userId}`, thus access control can be implemented using path-based rules. There is no dependency on data in other collections to authorize access.\n*   **QAPs:** The structure enables secure list operations (QAPs) by ensuring that all documents in a given collection under `/users/{userId}` are owned by that user. Rules can simply check that `request.auth.uid == userId` to allow list operations."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data and associated entities (Goals, DailyProgress, WeightLog) are organized under the `/users/{userId}` path, enabling straightforward ownership-based security rules. This eliminates the need for complex `get()` calls in security rules and supports atomic operations. The structure also facilitates secure `list` operations through path-based ownership. Specifically, all Goals, DailyProgress entries, and WeightLog entries for a user are stored under their respective user ID, making it easy to retrieve and manage data for a specific user without exposing data from other users.\n\n*   **Authorization Independence:** All data for a given user is nested under `/users/{userId}`, thus access control can be implemented using path-based rules. There is no dependency on data in other collections to authorize access.\n*   **QAPs:** The structure enables secure list operations (QAPs) by ensuring that all documents in a given collection under `/users/{userId}` are owned by that user. Rules can simply check that `request.auth.uid == userId` to allow list operations."
   }
 }

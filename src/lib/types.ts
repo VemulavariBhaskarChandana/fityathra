@@ -15,17 +15,3 @@ export interface Goal {
     weight: number;
     createdAt: Timestamp;
   }
-
-  export interface AchievementDefinition {
-    id: string;
-    name: string;
-    description: string;
-    icon: React.ElementType;
-  }
-  
-  export interface UserAchievement {
-    id: string; // achievementId
-    userId: string;
-    achievedAt: Timestamp;
-  }
-  

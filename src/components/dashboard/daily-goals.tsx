@@ -19,9 +19,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { GoalIcon } from '@/components/icons/goal-icons'
-import { awardAchievement } from "@/lib/award-achievement";
 import { useUser, useFirestore, useMemoFirebase, useDoc } from "@/firebase";
-import { isYesterday } from "date-fns";
 
 type DailyGoalsProps = {
   goals: Goal[];
@@ -29,53 +27,14 @@ type DailyGoalsProps = {
 };
 
 export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
-  const { user } = useUser()
-  const firestore = useFirestore()
-
-  const achievementsRef = useMemoFirebase(() => 
-    user ? collection(firestore, `users/${user.uid}/achievements`) : null
-  , [firestore, user]);
-
-  const userDocRef = useMemoFirebase(() =>
-    user ? doc(firestore, 'users', user.uid) : null
-  , [firestore, user]);
-
-  const { data: userData } = useDoc(userDocRef);
-
   const handleToggle = async (goal: Goal, completed: boolean) => {
-    if (!goalsRef || !user || !userDocRef || !userData || goal.completed) return;
+    if (!goalsRef || goal.completed) return;
     const goalDocRef = doc(goalsRef, goal.id);
     
     updateDocumentNonBlocking(goalDocRef, { 
       completed, 
       lastUpdated: Timestamp.now(),
     });
-
-    if (completed) {
-      await awardAchievement(achievementsRef, 'first-steps');
-      
-      const allCompleted = goals.every(g => g.id === goal.id ? completed : g.completed);
-      if (allCompleted) {
-        await awardAchievement(achievementsRef, 'perfect-day');
-
-        const lastPerfectDay = userData.lastPerfectDay?.toDate();
-        const perfectDayStreak = userData.perfectDayStreak || 0;
-
-        let newStreak = 1;
-        if(lastPerfectDay && isYesterday(lastPerfectDay)) {
-            newStreak = perfectDayStreak + 1;
-        }
-
-        updateDocumentNonBlocking(userDocRef, {
-            perfectDayStreak: newStreak,
-            lastPerfectDay: Timestamp.now(),
-        });
-        
-        if (newStreak >= 7) {
-            await awardAchievement(achievementsRef, 'perfect-week');
-        }
-      }
-    }
   };
 
   return (
