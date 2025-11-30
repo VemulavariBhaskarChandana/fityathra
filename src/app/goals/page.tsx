@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast'
-import { PlusCircle, Trash2, Target, GlassWater, Footprints, Carrot, BrainCircuit, Bed, Dumbbell, Coffee, Utensils } from 'lucide-react'
+import { PlusCircle, Trash2 } from 'lucide-react'
 import { type Goal } from '@/lib/types';
 import {
   Dialog,
@@ -40,36 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-
-const iconComponents: { [key: string]: React.ElementType } = {
-  GlassWater,
-  Footprints,
-  Carrot,
-  BrainCircuit,
-  Bed,
-  Dumbbell,
-  Coffee,
-  Utensils,
-  Default: Target,
-};
-
-const iconOptions = [
-  { value: 'Default', label: 'Target', icon: Target },
-  { value: 'Footprints', label: 'Steps', icon: Footprints },
-  { value: 'GlassWater', label: 'Hydration', icon: GlassWater },
-  { value: 'Dumbbell', label: 'Gym / Workout', icon: Dumbbell },
-  { value: 'Coffee', label: 'Breakfast', icon: Coffee },
-  { value: 'Utensils', label: 'Lunch / Dinner', icon: Utensils },
-  { value: 'Carrot', label: 'Nutrition', icon: Carrot },
-  { value: 'Bed', label: 'Sleep', icon: Bed },
-  { value: 'BrainCircuit', label: 'Mindfulness', icon: BrainCircuit },
-]
-
-const GoalIcon = ({ name }: { name: string }) => {
-  const Icon = iconComponents[name] || iconComponents.Default;
-  return <Icon className="h-6 w-6 text-primary" />;
-};
-
+import { GoalIcon, iconOptions } from '@/components/icons/goal-icons'
 
 function GoalsPageContents() {
   const { user } = useUser()

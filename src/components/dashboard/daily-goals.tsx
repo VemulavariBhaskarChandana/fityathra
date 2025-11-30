@@ -16,25 +16,8 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { GlassWater, Footprints, Carrot, BrainCircuit, Bed, Target, Dumbbell, Coffee, Utensils } from "lucide-react";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-
-const iconComponents: { [key: string]: React.ElementType } = {
-  GlassWater,
-  Footprints,
-  Carrot,
-  BrainCircuit,
-  Bed,
-  Dumbbell,
-  Coffee,
-  Utensils,
-  Default: Target,
-};
-
-const GoalIcon = ({ name }: { name: string }) => {
-  const Icon = iconComponents[name] || iconComponents.Default;
-  return <Icon className="h-6 w-6 text-primary" />;
-};
+import { GoalIcon } from '@/components/icons/goal-icons'
 
 type DailyGoalsProps = {
   goals: Goal[];
