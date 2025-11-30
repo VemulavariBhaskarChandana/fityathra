@@ -1,0 +1,204 @@
+/**
+ * This ruleset enforces a strict user-ownership security model for the FitYathra
+ * fitness tracking application. It ensures that users can only access and modify
+ * their own data, creating a secure silo for each user's information.
+ *
+ * Core Philosophy:
+ * The security model is centered around path-based ownership. All user-specific
+ * data, such as goals, daily progress, and weight logs, is nested under a
+ * unique user path (`/users/{userId}`). This structure allows for simple,
+ * performant, and highly secure rules that grant access based on the user's
+ * authenticated ID matching the ID in the document path.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores the primary user profile.
+ * - /users/{userId}/goals/{goalId}: Stores a user's fitness goals.
+ * - /users/{userId}/goals/{goalId}/dailyProgress/{dailyProgressId}: Tracks daily progress for a goal.
+ * - /users/{userId}/weightLogs/{weightLogId}: Contains a user's weight entries over time.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All operations are denied by default. Access is only granted
+ *   through explicit `allow` statements.
+ * - Strict Ownership: A user can only read, create, update, or delete documents
+ *   that exist within their own data tree (i.e., under their own `/users/{userId}` path).
+ * - No User Listing: It is not possible to query the top-level `/users`
+ *   collection, preventing malicious actors from enumerating all application users.
+ * - Relational Integrity: On document creation, key identifiers (like `userId`
+ *   and `goalId`) are validated to ensure they match the document's path. These
+ *   identifiers are then enforced as immutable on updates, protecting data relationships.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for safe updates and deletes.
+     * Prevents operations on documents that do not exist.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Data Validation Helper Functions (Prototyping Mode) ---
+
+    /**
+     * On create, validates that the User document's internal `id` field
+     * matches the document ID from the path.
+     */
+    function userHasValidIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the User document's internal `id` field is immutable.
+     */
+    function userHasImmutableId() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that the Goal document's internal `userId` field
+     * matches the `userId` from the path.
+     */
+    function goalHasValidOwnerOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * On update, ensures the Goal document's internal `userId` field is immutable.
+     */
+    function goalHasImmutableOwner() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * On create, validates that the DailyProgress document's internal `goalId`
+     * field matches the `goalId` from the path.
+     */
+    function dailyProgressHasValidGoalOnCreate(goalId) {
+      return request.resource.data.goalId == goalId;
+    }
+
+    /**
+     * On update, ensures the DailyProgress document's `goalId` is immutable.
+     */
+    function dailyProgressHasImmutableGoal() {
+      return request.resource.data.goalId == resource.data.id;
+    }
+
+    /**
+     * On create, validates that the WeightLog document's internal `userId` field
+     * matches the `userId` from the path.
+     */
+    function weightLogHasValidOwnerOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * On update, ensures the WeightLog document's internal `userId` is immutable.
+     */
+    function weightLogHasImmutableOwner() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // --------------------------------------------------------------------
+    // Collection Rules
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Rules for the User document. A user can create their own
+     *   profile, and can only read, update, or delete their own document.
+     *   Listing all users is strictly forbidden.
+     * @path /users/{userId}
+     * @allow A signed-in user (auth.uid='user_abc') can (create) their own
+     *   profile at /users/user_abc.
+     * @deny A signed-in user (auth.uid='user_abc') cannot (get) another
+     *   user's profile at /users/user_xyz.
+     * @principle Restricts access to a user's own data tree and enforces
+     *   self-creation of a user's root document.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && userHasValidIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && userHasImmutableId();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for user Goals. A user has full control over their
+       *   own goals but cannot see or interact with goals of other users.
+       * @path /users/{userId}/goals/{goalId}
+       * @allow A user (auth.uid='user_abc') can (list) all documents in the
+       *   /users/user_abc/goals collection.
+       * @deny A user (auth.uid='user_abc') cannot (create) a document in
+       *   /users/user_xyz/goals.
+       * @principle Enforces document ownership for all operations within a
+       *   user-specific subcollection.
+       */
+      match /goals/{goalId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && goalHasValidOwnerOnCreate(userId);
+        allow update: if isExistingOwner(userId) && goalHasImmutableOwner();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for Daily Progress entries. Access is inherited from the
+         *   parent Goal and User, meaning only the user who owns the goal can
+         *   manage its progress entries.
+         * @path /users/{userId}/goals/{goalId}/dailyProgress/{dailyProgressId}
+         * @allow A user (auth.uid='user_abc') can (delete) a progress entry
+         *   at /users/user_abc/goals/goal_123/dailyProgress/progress_456.
+         * @deny An anonymous user cannot (get) any progress entry.
+         * @principle Enforces deep, inherited ownership within a nested
+         *   data structure.
+         */
+        match /dailyProgress/{dailyProgressId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && dailyProgressHasValidGoalOnCreate(goalId);
+          allow update: if isExistingOwner(userId) && dailyProgressHasImmutableGoal();
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Rules for user Weight Logs. A user has full control over their
+       *   own weight entries but cannot access logs from other users.
+       * @path /users/{userId}/weightLogs/{weightLogId}
+       * @allow A user (auth.uid='user_abc') can (create) a weight log at
+       *   /users/user_abc/weightLogs/log_789.
+       * @deny A user (auth.uid='user_abc') cannot (update) a weight log at
+       *   /users/user_xyz/weightLogs/log_101.
+       * @principle Enforces document ownership for all operations within a
+       *   user-specific subcollection.
+       */
+      match /weightLogs/{weightLogId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && weightLogHasValidOwnerOnCreate(userId);
+        allow update: if isExistingOwner(userId) && weightLogHasImmutableOwner();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

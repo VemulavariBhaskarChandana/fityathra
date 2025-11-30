@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the FitYathra application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "registrationDate"
+      ]
+    },
+    "Goal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Goal",
+      "type": "object",
+      "description": "Represents a user-defined goal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the goal entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Goal)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the goal."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the goal."
+        },
+        "targetValue": {
+          "type": "number",
+          "description": "The target value for the goal."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement for the goal (e.g., steps, calories)."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date the goal was started.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date the goal is expected to be completed by.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description",
+        "targetValue",
+        "unit",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "DailyProgress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyProgress",
+      "type": "object",
+      "description": "Represents a user's daily progress toward a specific goal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the daily progress entity."
+        },
+        "goalId": {
+          "type": "string",
+          "description": "Reference to Goal. (Relationship: Goal 1:N DailyProgress)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date for which the progress is recorded.",
+          "format": "date-time"
+        },
+        "actualValue": {
+          "type": "number",
+          "description": "The actual value achieved for the goal on the specific date."
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Indicates if the goal was completed on the specific date."
+        }
+      },
+      "required": [
+        "id",
+        "goalId",
+        "date",
+        "actualValue",
+        "isCompleted"
+      ]
+    },
+    "WeightLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeightLog",
+      "type": "object",
+      "description": "Represents a user's weight log entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the weight log entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WeightLog)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date of the weight measurement.",
+          "format": "date-time"
+        },
+        "weight": {
+          "type": "number",
+          "description": "The user's weight in kilograms or pounds."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement for weight (e.g., kg, lbs)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "weight",
+        "unit"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership enables secure access rules based on the `userId`.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/goals/{goalId}",
+        "definition": {
+          "entityName": "Goal",
+          "schema": {
+            "$ref": "#/backend/entities/Goal"
+          },
+          "description": "Stores user-defined goals. Path-based ownership enables secure access rules based on the `userId`. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "goalId",
+              "description": "The unique identifier for the goal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/goals/{goalId}/dailyProgress/{dailyProgressId}",
+        "definition": {
+          "entityName": "DailyProgress",
+          "schema": {
+            "$ref": "#/backend/entities/DailyProgress"
+          },
+          "description": "Stores daily progress entries for a specific goal. Path-based ownership enables secure access rules based on the `userId`. Includes denormalized `userId` and `goalId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "goalId",
+              "description": "The unique identifier for the goal."
+            },
+            {
+              "name": "dailyProgressId",
+              "description": "The unique identifier for the daily progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/weightLogs/{weightLogId}",
+        "definition": {
+          "entityName": "WeightLog",
+          "schema": {
+            "$ref": "#/backend/entities/WeightLog"
+          },
+          "description": "Stores weight log entries for a user. Path-based ownership enables secure access rules based on the `userId`. Includes denormalized `userId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "weightLogId",
+              "description": "The unique identifier for the weight log entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data and associated entities (Goals, DailyProgress, WeightLog) are organized under the `/users/{userId}` path, enabling straightforward ownership-based security rules. This eliminates the need for complex `get()` calls in security rules and supports atomic operations. The structure also facilitates secure `list` operations through path-based ownership. Specifically, all Goals, DailyProgress entries, and WeightLog entries for a user are stored under their respective user ID, making it easy to retrieve and manage data for a specific user without exposing data from other users.\n\n*   **Authorization Independence:** All data for a given user is nested under `/users/{userId}`, thus access control can be implemented using path-based rules. There is no dependency on data in other collections to authorize access.\n*   **QAPs:** The structure enables secure list operations (QAPs) by ensuring that all documents in a given collection under `/users/{userId}` are owned by that user. Rules can simply check that `request.auth.uid == userId` to allow list operations."
+  }
+}
