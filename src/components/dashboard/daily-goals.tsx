@@ -20,7 +20,8 @@ import { Switch } from "@/components/ui/switch";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { GoalIcon } from '@/components/icons/goal-icons'
 import { awardAchievement } from "@/lib/award-achievement";
-import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useMemoFirebase, useDoc } from "@/firebase";
+import { isYesterday } from "date-fns";
 
 type DailyGoalsProps = {
   goals: Goal[];
@@ -35,8 +36,14 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
     user ? collection(firestore, `users/${user.uid}/achievements`) : null
   , [firestore, user]);
 
+  const userDocRef = useMemoFirebase(() =>
+    user ? doc(firestore, 'users', user.uid) : null
+  , [firestore, user]);
+
+  const { data: userData } = useDoc(userDocRef);
+
   const handleToggle = async (goal: Goal, completed: boolean) => {
-    if (!goalsRef || goal.completed) return;
+    if (!goalsRef || !user || !userDocRef || !userData || goal.completed) return;
     const goalDocRef = doc(goalsRef, goal.id);
     
     updateDocumentNonBlocking(goalDocRef, { 
@@ -50,6 +57,23 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
       const allCompleted = goals.every(g => g.id === goal.id ? completed : g.completed);
       if (allCompleted) {
         await awardAchievement(achievementsRef, 'perfect-day');
+
+        const lastPerfectDay = userData.lastPerfectDay?.toDate();
+        const perfectDayStreak = userData.perfectDayStreak || 0;
+
+        let newStreak = 1;
+        if(lastPerfectDay && isYesterday(lastPerfectDay)) {
+            newStreak = perfectDayStreak + 1;
+        }
+
+        updateDocumentNonBlocking(userDocRef, {
+            perfectDayStreak: newStreak,
+            lastPerfectDay: Timestamp.now(),
+        });
+        
+        if (newStreak >= 7) {
+            await awardAchievement(achievementsRef, 'perfect-week');
+        }
       }
     }
   };
@@ -64,7 +88,7 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
         {goals.map((goal) => (
           <div
             key={goal.id}
-            className={`flex items-center p-3 rounded-lg transition-all ${goal.completed ? "bg-accent" : "bg-card hover:bg-muted/50"}`}
+            className={`flex items-center p-3 rounded-lg transition-all ${goal.completed ? "bg-accent/50" : "bg-card hover:bg-muted/50"}`}
           >
             <div className="p-2 bg-background rounded-lg mr-4">
               <GoalIcon name={goal.icon} />

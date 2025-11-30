@@ -25,17 +25,21 @@
           "format": "date-time"
         },
         "avatarUrl": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL of the user's avatar image."
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the user's avatar image."
+        },
+        "perfectDayStreak": {
+          "type": "number",
+          "description": "Count of consecutive days all goals were completed."
+        },
+        "lastPerfectDay": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The last date a user completed all their daily goals."
         }
       },
-      "required": [
-        "id",
-        "email",
-        "name",
-        "registrationDate"
-      ]
+      "required": ["id", "email", "name", "registrationDate"]
     },
     "Goal": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -117,13 +121,7 @@
           "description": "Indicates if the goal was completed on the specific date."
         }
       },
-      "required": [
-        "id",
-        "goalId",
-        "date",
-        "actualValue",
-        "isCompleted"
-      ]
+      "required": ["id", "goalId", "date", "actualValue", "isCompleted"]
     },
     "WeightLog": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -153,13 +151,7 @@
           "description": "The unit of measurement for weight (e.g., kg, lbs)."
         }
       },
-      "required": [
-        "id",
-        "userId",
-        "date",
-        "weight",
-        "unit"
-      ]
+      "required": ["id", "userId", "date", "weight", "unit"]
     },
     "UserAchievement": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -181,18 +173,11 @@
           "format": "date-time"
         }
       },
-      "required": [
-        "id",
-        "userId",
-        "achievedAt"
-      ]
+      "required": ["id", "userId", "achievedAt"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -251,7 +236,7 @@
             },
             {
               "name": "dailyProgressId",
-              "description": "The unique identifier for the daily progress entry."
+              "description": "The unique identifier for a daily progress entry."
             }
           ]
         }

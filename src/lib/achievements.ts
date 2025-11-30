@@ -1,4 +1,6 @@
-import { BookUser, CheckCircle, Goal, Award } from 'lucide-react';
+'use client'
+
+import { BookUser, CheckCircle, Goal, Award, Sparkles } from 'lucide-react';
 import { type AchievementDefinition } from './types';
 
 export const achievements: AchievementDefinition[] = [
@@ -26,6 +28,12 @@ export const achievements: AchievementDefinition[] = [
     description: 'Complete all your goals in a single day.',
     icon: Award,
   },
+  {
+    id: 'perfect-week',
+    name: 'Perfect Week',
+    description: 'Complete all your goals for 7 days in a row.',
+    icon: Sparkles,
+  }
 ];
 
 export const achievementMap = new Map(achievements.map(a => [a.id, a]));
