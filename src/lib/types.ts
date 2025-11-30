@@ -5,7 +5,7 @@ export interface Goal {
     text: string;
     completed: boolean;
     icon: string;
-    createdAt: Timestamp;
+    lastUpdated: Timestamp;
   }
   
   export interface WeightEntry {

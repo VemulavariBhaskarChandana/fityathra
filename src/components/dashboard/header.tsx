@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Logo } from "@/components/icons";
 import { signOut } from 'firebase/auth';
-import { User as UserIcon, LogOut } from 'lucide-react';
+import { User as UserIcon, LogOut, Target } from 'lucide-react';
 import { getInitials } from '@/lib/utils';
 
 export function DashboardHeader() {
@@ -75,6 +75,12 @@ export function DashboardHeader() {
             <Link href="/profile">
               <UserIcon className="mr-2 h-4 w-4" />
               <span>Profile</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/goals">
+              <Target className="mr-2 h-4 w-4" />
+              <span>Goals</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
