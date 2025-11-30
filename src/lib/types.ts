@@ -22,5 +22,4 @@ export interface Goal {
     name: string;
     registrationDate: Timestamp;
     avatarUrl: string;
-    height?: number;
   }

@@ -1,20 +1,19 @@
-import type { Goal, WeightEntry, User } from "@/lib/types";
+import type { Goal, WeightEntry } from "@/lib/types";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Target, Weight, TrendingUp, TrendingDown, CalendarDays, Activity } from "lucide-react";
+import { Target, Weight, TrendingUp, TrendingDown, CalendarDays } from "lucide-react";
 import { differenceInDays } from 'date-fns';
 
 type SummaryCardsProps = {
   goals: Goal[];
   weightData: WeightEntry[];
-  userData: User | null;
 };
 
-export function SummaryCards({ goals, weightData, userData }: SummaryCardsProps) {
+export function SummaryCards({ goals, weightData }: SummaryCardsProps) {
   const completedGoals = goals.filter((goal) => goal.completed).length;
   const totalGoals = goals.length;
 
@@ -27,16 +26,8 @@ export function SummaryCards({ goals, weightData, userData }: SummaryCardsProps)
   const WeightTrendIcon = weightChange <= 0 ? TrendingDown : TrendingUp;
   const weightTrendColor = weightChange < 0 ? "text-primary" : weightChange > 0 ? "text-destructive" : "text-muted-foreground";
 
-  const calculateBmi = () => {
-    if (!userData || !userData.height || !latestWeight) return 0;
-    const heightInMeters = userData.height / 100; // convert cm to meters
-    return latestWeight / (heightInMeters * heightInMeters);
-  };
-  
-  const bmi = calculateBmi();
-
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Goals Completed</CardTitle>
@@ -57,20 +48,6 @@ export function SummaryCards({ goals, weightData, userData }: SummaryCardsProps)
         <CardContent>
           <div className="text-2xl font-bold">{latestWeight.toFixed(1)} kg</div>
           <p className="text-xs text-muted-foreground">Your most recent log</p>
-        </CardContent>
-      </Card>
-       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">BMI</CardTitle>
-          <Activity className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">
-            {bmi > 0 ? bmi.toFixed(1) : 'N/A'}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {bmi > 0 ? "Body Mass Index" : "Set height in profile"}
-          </p>
         </CardContent>
       </Card>
       <Card>

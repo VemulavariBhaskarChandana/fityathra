@@ -24,7 +24,6 @@ const profileFormSchema = z.object({
   name: z.string().min(2, {
     message: "Name must be at least 2 characters.",
   }),
-  height: z.coerce.number().min(50, "Please enter a realistic height in cm.").max(250, "Please enter a realistic height in cm."),
   avatarUrl: z.string().url().optional(),
 })
 
@@ -48,7 +47,6 @@ function ProfilePageContents() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       name: "",
-      height: 0,
       avatarUrl: "",
     },
   })
@@ -57,7 +55,6 @@ function ProfilePageContents() {
     if (userData) {
       form.reset({ 
         name: userData.name || '',
-        height: userData.height || 0,
         avatarUrl: userData.avatarUrl || '',
       })
     }
@@ -68,7 +65,6 @@ function ProfilePageContents() {
     setIsLoading(true);
     updateDocumentNonBlocking(userDocRef, { 
       name: data.name,
-      height: data.height,
       avatarUrl: data.avatarUrl,
     })
     toast({
@@ -119,20 +115,6 @@ function ProfilePageContents() {
                           <FormLabel>Full Name</FormLabel>
                           <FormControl>
                             <Input placeholder="Your Name" {...field} disabled={isLoading} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="height"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Height (cm)</FormLabel>
-                          <FormControl>
-                            <Input type="number" placeholder="Your height in centimeters" {...field} disabled={isLoading} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
