@@ -51,7 +51,7 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
               <GoalIcon name={goal.icon} />
             </div>
             <div className="flex-1">
-              <p className={`font-medium ${goal.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+              <p className={`font-medium ${goal.completed ? "text-muted-foreground" : "text-foreground"}`}>
                 {goal.text}
               </p>
             </div>
