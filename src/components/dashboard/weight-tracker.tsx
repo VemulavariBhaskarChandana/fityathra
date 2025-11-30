@@ -72,46 +72,48 @@ export function WeightTracker({ weightData, setWeightData }: WeightTrackerProps)
         <CardDescription>Visualize your journey over time.</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 -mx-2">
-        <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={weightData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                <defs>
-                    <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(tick) => format(tick, "MMM d")}
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                />
-                <YAxis 
-                    domain={['dataMin - 2', 'dataMax + 2']} 
-                    tickFormatter={(tick) => tick.toFixed(0)} 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                />
-                <Tooltip 
-                    content={<ChartTooltipContent 
-                        formatter={(value, name, props) => (
-                            <div className="flex flex-col">
-                                <span className="text-sm font-medium">{props.payload.date ? format(props.payload.date, 'PPP') : ''}</span>
-                                <span className="text-sm text-muted-foreground">{value} kg</span>
-                            </div>
-                        )}
-                        label="Weight" 
-                    />}
-                    cursor={{fill: "hsl(var(--accent))", radius: 4}}
-                />
-                <Area type="monotone" dataKey="weight" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#colorWeight)" />
-            </AreaChart>
-        </ResponsiveContainer>
+        <ChartContainer config={chartConfig} className="h-[250px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={weightData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <defs>
+                        <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
+                            <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                    <XAxis 
+                        dataKey="date" 
+                        tickFormatter={(tick) => format(tick, "MMM d")}
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                    />
+                    <YAxis 
+                        domain={['dataMin - 2', 'dataMax + 2']} 
+                        tickFormatter={(tick) => tick.toFixed(0)} 
+                        stroke="hsl(var(--muted-foreground))"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                    />
+                    <Tooltip 
+                        content={<ChartTooltipContent 
+                            formatter={(value, name, props) => (
+                                <div className="flex flex-col">
+                                    <span className="text-sm font-medium">{props.payload.date ? format(props.payload.date, 'PPP') : ''}</span>
+                                    <span className="text-sm text-muted-foreground">{value} kg</span>
+                                </div>
+                            )}
+                            label="Weight" 
+                        />}
+                        cursor={{fill: "hsl(var(--accent))", radius: 4}}
+                    />
+                    <Area type="monotone" dataKey="weight" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#colorWeight)" />
+                </AreaChart>
+            </ResponsiveContainer>
+        </ChartContainer>
       </CardContent>
       <CardFooter>
       <Dialog open={open} onOpenChange={setOpen}>
