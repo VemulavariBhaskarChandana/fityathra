@@ -5,9 +5,10 @@ import {
   collection,
   doc,
   writeBatch,
+  Timestamp,
 } from 'firebase/firestore'
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase'
-import { isBefore, startOfDay } from 'date-fns'
+import { isSameDay, startOfDay, subDays } from 'date-fns'
 
 import { DashboardHeader } from '@/components/dashboard/header'
 import { SummaryCards } from '@/components/dashboard/summary-cards'
@@ -30,20 +31,34 @@ function DashboardContents() {
   , [firestore, user]);
   const { data: weightData, isLoading: weightLoading } = useCollection(weightLogsRef);
   
-  // This effect handles resetting the goals daily
+  // This effect handles resetting the goals daily and updating streaks
   useEffect(() => {
     if (!goals || !user || !firestore) return;
 
     const batch = writeBatch(firestore);
-    let hasUpdates = false;
     const today = startOfDay(new Date());
+    const yesterday = startOfDay(subDays(today, 1));
+    let hasUpdates = false;
 
     goals.forEach((goal) => {
-      const lastUpdatedDate = startOfDay(goal.lastUpdated.toDate());
-      if (isBefore(lastUpdatedDate, today)) {
-        const goalRef = doc(firestore, `users/${user.uid}/goals`, goal.id);
-        batch.update(goalRef, { completed: false, lastUpdated: new Date() });
+      const goalRef = doc(firestore, `users/${user.uid}/goals`, goal.id);
+      
+      // We only need to process goals that haven't been updated today.
+      if (!goal.lastUpdated || !isSameDay(goal.lastUpdated.toDate(), today)) {
         hasUpdates = true;
+        
+        // If goal was completed, its lastCompleted date would be set.
+        const lastCompletedDate = goal.lastCompleted ? startOfDay(goal.lastCompleted.toDate()) : null;
+
+        // Reset streak if the goal wasn't completed yesterday.
+        if (!lastCompletedDate || !isSameDay(lastCompletedDate, yesterday)) {
+          if (goal.streak > 0) { // Only update if streak is not already 0
+             batch.update(goalRef, { streak: 0 });
+          }
+        }
+
+        // Reset completion status for the new day.
+        batch.update(goalRef, { completed: false, lastUpdated: Timestamp.now() });
       }
     });
 
@@ -59,24 +74,14 @@ function DashboardContents() {
     return dataWithDates.sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [weightData]);
 
-  const dailyGoals = useMemo(() => {
-    if (!goals) return [];
-    const today = startOfDay(new Date());
-    return goals.filter(goal => {
-      if (!goal.lastUpdated) return true; // for goals created before this logic
-      const lastUpdatedDate = startOfDay(goal.lastUpdated.toDate());
-      return !isBefore(lastUpdatedDate, today);
-    });
-  }, [goals]);
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <DashboardHeader />
       <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-8">
-        <SummaryCards goals={dailyGoals || []} weightData={sortedWeightData} />
+        <SummaryCards goals={goals || []} weightData={sortedWeightData} />
         <div className="grid gap-8 grid-cols-1 lg:grid-cols-5">
           <div className="lg:col-span-3">
-             <DailyGoals goals={dailyGoals || []} goalsRef={goalsRef} />
+             <DailyGoals goals={goals || []} goalsRef={goalsRef} />
           </div>
           <div className="lg:col-span-2">
             <WeightTracker weightData={sortedWeightData} weightLogsRef={weightLogsRef} />

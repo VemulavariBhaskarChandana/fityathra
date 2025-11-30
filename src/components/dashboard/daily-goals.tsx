@@ -3,10 +3,9 @@
 import * as React from "react";
 import {
   doc,
-  updateDoc,
   CollectionReference,
   DocumentData,
-  serverTimestamp,
+  Timestamp,
 } from "firebase/firestore";
 import type { Goal } from "@/lib/types";
 import {
@@ -17,8 +16,9 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { GlassWater, Footprints, Carrot, BrainCircuit, Bed, Target } from "lucide-react";
+import { GlassWater, Footprints, Carrot, BrainCircuit, Bed, Target, Flame } from "lucide-react";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { subDays, isSameDay, startOfDay } from 'date-fns';
 
 const iconComponents: { [key: string]: React.ElementType } = {
   GlassWater,
@@ -40,10 +40,36 @@ type DailyGoalsProps = {
 };
 
 export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
-  const handleToggle = (id: string, completed: boolean) => {
+  const handleToggle = (goal: Goal, completed: boolean) => {
     if (!goalsRef) return;
-    const goalDocRef = doc(goalsRef, id);
-    updateDocumentNonBlocking(goalDocRef, { completed, lastUpdated: serverTimestamp() });
+    const goalDocRef = doc(goalsRef, goal.id);
+    
+    let newStreak = goal.streak || 0;
+    const today = startOfDay(new Date());
+    const yesterday = startOfDay(subDays(today, 1));
+
+    if (completed) {
+      const lastCompletedDate = goal.lastCompleted ? startOfDay(goal.lastCompleted.toDate()) : null;
+      if (!lastCompletedDate || !isSameDay(lastCompletedDate, today)) {
+        if(lastCompletedDate && isSameDay(lastCompletedDate, yesterday)) {
+          newStreak++;
+        } else {
+          newStreak = 1;
+        }
+      }
+    } else {
+       const lastCompletedDate = goal.lastCompleted ? startOfDay(goal.lastCompleted.toDate()) : null;
+       if(lastCompletedDate && isSameDay(lastCompletedDate, today)){
+          newStreak--;
+       }
+    }
+    
+    updateDocumentNonBlocking(goalDocRef, { 
+      completed, 
+      lastUpdated: Timestamp.now(),
+      lastCompleted: completed ? Timestamp.now() : goal.lastCompleted,
+      streak: Math.max(0, newStreak),
+    });
   };
 
   return (
@@ -61,12 +87,20 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
             <div className="p-2 bg-background rounded-lg mr-4">
               <GoalIcon name={goal.icon} />
             </div>
-            <p className={`flex-1 font-medium ${goal.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
-              {goal.text}
-            </p>
+            <div className="flex-1">
+              <p className={`font-medium ${goal.completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                {goal.text}
+              </p>
+              {goal.streak > 0 && (
+                <div className="flex items-center gap-1 text-sm text-amber-500">
+                    <Flame className="h-4 w-4" />
+                    <span>{goal.streak} day streak</span>
+                </div>
+              )}
+            </div>
             <Switch
               checked={goal.completed}
-              onCheckedChange={(checked) => handleToggle(goal.id, checked)}
+              onCheckedChange={(checked) => handleToggle(goal, checked)}
               aria-label={`Mark "${goal.text}" as ${goal.completed ? 'incomplete' : 'complete'}`}
             />
           </div>

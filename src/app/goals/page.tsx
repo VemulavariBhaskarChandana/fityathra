@@ -5,6 +5,7 @@ import {
   collection,
   doc,
   serverTimestamp,
+  Timestamp,
 } from "firebase/firestore";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase'
 import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates'
@@ -22,7 +23,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast'
-import { PlusCircle, Trash2, Target, GlassWater, Footprints, Carrot, BrainCircuit, Bed } from 'lucide-react'
+import { PlusCircle, Trash2, Target, GlassWater, Footprints, Carrot, BrainCircuit, Bed, Flame } from 'lucide-react'
 import { type Goal } from '@/lib/types';
 import {
   Dialog,
@@ -88,11 +89,13 @@ function GoalsPageContents() {
       completed: false,
       icon: newGoalIcon,
       lastUpdated: serverTimestamp(),
+      streak: 0,
+      lastCompleted: null,
     });
     
     toast({
       title: "Goal Added",
-      description: `"${newGoalText}" has been added to your daily goals.`,
+      description: `"${newGoalText}" has been added to your recurring goals.`,
     })
 
     setNewGoalText('')
@@ -119,7 +122,7 @@ function GoalsPageContents() {
             <CardHeader>
               <CardTitle>Manage Your Goals</CardTitle>
               <CardDescription>
-                These are your recurring daily goals. Add or remove them as you see fit. They will reset every morning.
+                These are your recurring daily goals. They will reset every morning, but your streaks will be saved!
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -131,7 +134,15 @@ function GoalsPageContents() {
                             <div className="p-2 bg-muted rounded-lg">
                                 <GoalIcon name={goal.icon} />
                             </div>
-                            <span className="font-medium">{goal.text}</span>
+                            <div className="flex flex-col">
+                                <span className="font-medium">{goal.text}</span>
+                                {goal.streak > 0 && (
+                                    <div className="flex items-center gap-1 text-sm text-amber-500">
+                                        <Flame className="h-4 w-4" />
+                                        <span>{goal.streak} day streak</span>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         <Button 
                             variant="ghost" 
