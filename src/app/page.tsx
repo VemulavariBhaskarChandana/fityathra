@@ -69,14 +69,14 @@ function DashboardContents() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <DashboardHeader />
+      <DashboardHeader userData={userData} />
       <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-8">
         <SummaryCards goals={goals || []} weightData={sortedWeightData} userData={userData} />
         <div className="grid gap-8 grid-cols-1 lg:grid-cols-5">
           <div className="lg:col-span-3">
              <DailyGoals goals={goals || []} goalsRef={goalsRef} />
           </div>
-          <div className="lg:col-span-2">
+          <div className="lg-col-span-2">
             <WeightTracker weightData={sortedWeightData} weightLogsRef={weightLogsRef} />
           </div>
         </div>

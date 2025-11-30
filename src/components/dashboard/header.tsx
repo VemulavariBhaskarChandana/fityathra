@@ -17,18 +17,11 @@ import { Logo } from "@/components/icons";
 import { signOut } from 'firebase/auth';
 import { User as UserIcon, LogOut, Target } from 'lucide-react';
 import { getInitials } from '@/lib/utils';
+import type { User } from '@/lib/types'
 
-export function DashboardHeader() {
+export function DashboardHeader({ userData }: { userData: User | null }) {
   const auth = useAuth();
-  const { user } = useUser();
-  const firestore = useFirestore();
   const router = useRouter();
-
-  const userDocRef = useMemoFirebase(() => 
-    user ? doc(firestore, 'users', user.uid) : null
-  , [firestore, user]);
-
-  const { data: userData } = useDoc(userDocRef);
 
   const handleSignOut = async () => {
     try {
