@@ -3,6 +3,13 @@
 import * as React from "react"
 import { format } from "date-fns"
 import type { WeightEntry } from "@/lib/types"
+import {
+  doc,
+  addDoc,
+  serverTimestamp,
+  CollectionReference,
+  DocumentData,
+} from "firebase/firestore";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartConfig, ChartContainer, ChartTooltipContent } from "@/components/ui/chart"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,10 +23,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { PlusCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 type WeightTrackerProps = {
   weightData: WeightEntry[];
-  setWeightData: React.Dispatch<React.SetStateAction<WeightEntry[]>>;
+  weightLogsRef: CollectionReference<DocumentData> | null;
 };
 
 const chartConfig = {
@@ -34,7 +42,7 @@ const formSchema = z.object({
     date: z.date(),
 });
 
-export function WeightTracker({ weightData, setWeightData }: WeightTrackerProps) {
+export function WeightTracker({ weightData, weightLogsRef }: WeightTrackerProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -46,12 +54,13 @@ export function WeightTracker({ weightData, setWeightData }: WeightTrackerProps)
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    const newEntry: WeightEntry = {
+    if (!weightLogsRef) return;
+    const newEntry = {
         date: values.date,
         weight: values.weight,
+        createdAt: serverTimestamp(),
     };
-    const newData = [...weightData, newEntry].sort((a,b) => a.date.getTime() - b.date.getTime());
-    setWeightData(newData);
+    addDocumentNonBlocking(weightLogsRef, newEntry);
     form.reset({
         weight: values.weight,
         date: new Date(),

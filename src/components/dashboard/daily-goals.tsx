@@ -1,6 +1,15 @@
 "use client";
 
 import * as React from "react";
+import {
+  doc,
+  addDoc,
+  deleteDoc,
+  updateDoc,
+  serverTimestamp,
+  CollectionReference,
+  DocumentData,
+} from "firebase/firestore";
 import type { Goal } from "@/lib/types";
 import {
   Card,
@@ -20,6 +29,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const iconComponents: { [key: string]: React.ElementType } = {
   GlassWater,
@@ -37,14 +47,14 @@ const GoalIcon = ({ name }: { name: string }) => {
 
 type DailyGoalsProps = {
   goals: Goal[];
-  setGoals: React.Dispatch<React.SetStateAction<Goal[]>>;
+  goalsRef: CollectionReference<DocumentData> | null;
 };
 
 const formSchema = z.object({
   text: z.string().min(3, "Goal must be at least 3 characters long."),
 });
 
-export function DailyGoals({ goals, setGoals }: DailyGoalsProps) {
+export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -53,23 +63,26 @@ export function DailyGoals({ goals, setGoals }: DailyGoalsProps) {
   });
 
   const handleToggle = (id: string, completed: boolean) => {
-    setGoals((prevGoals) =>
-      prevGoals.map((goal) => (goal.id === id ? { ...goal, completed } : goal))
-    );
+    if (!goalsRef) return;
+    const goalDocRef = doc(goalsRef, id);
+    updateDocumentNonBlocking(goalDocRef, { completed });
   };
   
   const handleDelete = (id: string) => {
-    setGoals((prevGoals) => prevGoals.filter((goal) => goal.id !== id));
+    if (!goalsRef) return;
+    const goalDocRef = doc(goalsRef, id);
+    deleteDocumentNonBlocking(goalDocRef);
   };
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    const newGoal: Goal = {
-      id: new Date().getTime().toString(),
+    if (!goalsRef) return;
+    const newGoal = {
       text: values.text,
       completed: false,
       icon: "Default",
+      createdAt: serverTimestamp(),
     };
-    setGoals((prevGoals) => [...prevGoals, newGoal]);
+    addDocumentNonBlocking(goalsRef, newGoal);
     form.reset();
     setOpen(false);
     toast({

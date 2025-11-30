@@ -1,12 +1,17 @@
+import { Timestamp } from "firebase/firestore";
+
 export interface Goal {
     id: string;
     text: string;
     completed: boolean;
     icon: string;
+    createdAt: Timestamp;
   }
   
   export interface WeightEntry {
+    id: string;
     date: Date;
     weight: number;
+    createdAt: Timestamp;
   }
   
