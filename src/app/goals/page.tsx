@@ -41,6 +41,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { GoalIcon, iconOptions } from '@/components/icons/goal-icons'
+import { awardAchievement } from '@/lib/award-achievement';
 
 function GoalsPageContents() {
   const { user } = useUser()
@@ -54,9 +55,13 @@ function GoalsPageContents() {
   const goalsRef = useMemoFirebase(() => 
     user ? collection(firestore, `users/${user.uid}/goals`) : null
   , [firestore, user]);
+  const achievementsRef = useMemoFirebase(() => 
+    user ? collection(firestore, `users/${user.uid}/achievements`) : null
+  , [firestore, user]);
+
   const { data: goals, isLoading: goalsLoading } = useCollection<Goal>(goalsRef);
   
-  const handleAddGoal = (e: React.FormEvent) => {
+  const handleAddGoal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newGoalText.trim() || !goalsRef || !user) return;
     
@@ -72,6 +77,8 @@ function GoalsPageContents() {
       title: "Goal Added",
       description: `"${newGoalText}" has been added to your recurring goals.`,
     })
+
+    await awardAchievement(achievementsRef, 'goal-setter');
 
     setNewGoalText('')
     setNewGoalIcon('Default')

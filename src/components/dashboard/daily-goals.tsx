@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   doc,
+  collection,
   CollectionReference,
   DocumentData,
   Timestamp,
@@ -18,6 +19,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { GoalIcon } from '@/components/icons/goal-icons'
+import { awardAchievement } from "@/lib/award-achievement";
+import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
 
 type DailyGoalsProps = {
   goals: Goal[];
@@ -25,7 +28,14 @@ type DailyGoalsProps = {
 };
 
 export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
-  const handleToggle = (goal: Goal, completed: boolean) => {
+  const { user } = useUser()
+  const firestore = useFirestore()
+
+  const achievementsRef = useMemoFirebase(() => 
+    user ? collection(firestore, `users/${user.uid}/achievements`) : null
+  , [firestore, user]);
+
+  const handleToggle = async (goal: Goal, completed: boolean) => {
     if (!goalsRef || goal.completed) return;
     const goalDocRef = doc(goalsRef, goal.id);
     
@@ -33,6 +43,15 @@ export function DailyGoals({ goals, goalsRef }: DailyGoalsProps) {
       completed, 
       lastUpdated: Timestamp.now(),
     });
+
+    if (completed) {
+      await awardAchievement(achievementsRef, 'first-steps');
+      
+      const allCompleted = goals.every(g => g.id === goal.id ? completed : g.completed);
+      if (allCompleted) {
+        await awardAchievement(achievementsRef, 'perfect-day');
+      }
+    }
   };
 
   return (
