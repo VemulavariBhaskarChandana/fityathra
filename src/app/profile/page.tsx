@@ -11,7 +11,7 @@ import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from '@/fireb
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates'
 import ProtectedRoute from '@/components/auth/protected-route'
 import { DashboardHeader } from '@/components/dashboard/header'
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -98,7 +98,7 @@ function ProfilePageContents() {
     try {
       // First, delete Firestore data
       // Note: This only deletes the user doc. Subcollections would need a Cloud Function for robust deletion.
-      await deleteDocumentNonBlocking(userDocRef);
+      deleteDocumentNonBlocking(userDocRef);
 
       // Then, delete the user from Auth
       await deleteUser(user);
