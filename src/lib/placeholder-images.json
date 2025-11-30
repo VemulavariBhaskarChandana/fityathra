@@ -1,10 +1,40 @@
 {
   "placeholderImages": [
     {
-      "id": "user-avatar",
-      "description": "User avatar placeholder",
-      "imageUrl": "https://images.unsplash.com/photo-1521146764736-56c929d59c83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXJzb24lMjBmYWNlfGVufDB8fHx8MTc2NDQwODk1OHww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "person face"
+      "id": "avatar-1",
+      "description": "Abstract avatar 1",
+      "imageUrl": "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMHBhdHRlcm58ZW58MHx8fHwxNzY0NDgxOTc4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract pattern"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Abstract avatar 2",
+      "imageUrl": "https://images.unsplash.com/photo-1669780080319-ac38af934355?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb2xvcmZ1bCUyMGdyYWRpZW50fGVufDB8fHx8MTc2NDQxNjUxMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "colorful gradient"
+    },
+    {
+      "id": "avatar-3",
+      "description": "Abstract avatar 3",
+      "imageUrl": "https://images.unsplash.com/photo-1652120268427-9ba66e870467?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnZW9tZXRyaWMlMjBzaGFwZXxlbnwwfHx8fDE3NjQ0ODgyMjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "geometric shape"
+    },
+    {
+      "id": "avatar-4",
+      "description": "Abstract avatar 4",
+      "imageUrl": "https://images.unsplash.com/photo-1677948250929-6dbc07291e12?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxuYXR1cmUlMjBjbG9zZXVwfGVufDB8fHx8MTc2NDQ4ODIyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nature closeup"
+    },
+    {
+      "id": "avatar-5",
+      "description": "Abstract avatar 5",
+      "imageUrl": "https://images.unsplash.com/photo-1643732774973-ff2d0e610d7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0ZWNoJTIwY2lyY3VpdHxlbnwwfHx8fDE3NjQ0ODgyMjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech circuit"
+    },
+    {
+      "id": "avatar-6",
+      "description": "Abstract avatar 6",
+      "imageUrl": "https://images.unsplash.com/photo-1726412362671-3f18239d17bd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmbHVpZCUyMGFydHxlbnwwfHx8fDE3NjQ0ODgyMjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fluid art"
     }
   ]
 }

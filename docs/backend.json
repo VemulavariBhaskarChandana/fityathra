@@ -23,6 +23,11 @@
           "type": "string",
           "description": "Date and time the user registered.",
           "format": "date-time"
+        },
+        "avatarUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the user's avatar image."
         }
       },
       "required": [

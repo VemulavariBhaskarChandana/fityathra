@@ -16,11 +16,15 @@ import { Label } from "@/components/ui/label"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { useToast } from '@/hooks/use-toast'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images'
+import { cn } from '@/lib/utils'
 
 const profileFormSchema = z.object({
   name: z.string().min(2, {
     message: "Name must be at least 2 characters.",
   }),
+  avatarUrl: z.string().url().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
@@ -30,6 +34,8 @@ function ProfilePageContents() {
   const firestore = useFirestore()
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
+  
+  const avatarPlaceholders = PlaceHolderImages.filter(p => p.id.startsWith('avatar-'))
 
   const userDocRef = useMemoFirebase(() => 
     user ? doc(firestore, 'users', user.uid) : null
@@ -41,22 +47,29 @@ function ProfilePageContents() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
       name: "",
+      avatarUrl: "",
     },
   })
 
   useEffect(() => {
     if (userData) {
-      form.reset({ name: userData.name || '' })
+      form.reset({ 
+        name: userData.name || '',
+        avatarUrl: userData.avatarUrl || '',
+      })
     }
   }, [userData, form])
 
   const onSubmit = (data: ProfileFormValues) => {
     if (!userDocRef) return;
     setIsLoading(true);
-    updateDocumentNonBlocking(userDocRef, { name: data.name })
+    updateDocumentNonBlocking(userDocRef, { 
+      name: data.name,
+      avatarUrl: data.avatarUrl,
+    })
     toast({
       title: "Profile updated",
-      description: "Your name has been successfully updated.",
+      description: "Your profile has been successfully updated.",
     })
     setIsLoading(false);
   }
@@ -69,7 +82,7 @@ function ProfilePageContents() {
           <Card>
             <CardHeader>
               <CardTitle>Your Profile</CardTitle>
-              <CardDescription>Manage your account information.</CardDescription>
+              <CardDescription>Manage your account information and avatar.</CardDescription>
             </CardHeader>
             <CardContent>
               {isUserLoading ? (
@@ -78,6 +91,7 @@ function ProfilePageContents() {
                   <Skeleton className="h-10 w-full" />
                   <Skeleton className="h-8 w-1/4" />
                   <Skeleton className="h-10 w-full" />
+                   <Skeleton className="h-24 w-full" />
                   <Skeleton className="h-10 w-24" />
                 </div>
               ) : (
@@ -106,6 +120,38 @@ function ProfilePageContents() {
                         </FormItem>
                       )}
                     />
+
+                    <FormField
+                      control={form.control}
+                      name="avatarUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Avatar</FormLabel>
+                          <FormControl>
+                             <div className="flex flex-wrap gap-4">
+                                {avatarPlaceholders.map((avatar: ImagePlaceholder) => (
+                                    <button
+                                    type="button"
+                                    key={avatar.id}
+                                    onClick={() => field.onChange(avatar.imageUrl)}
+                                    className={cn(
+                                        "rounded-full ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                                        field.value === avatar.imageUrl && "ring-2 ring-primary"
+                                    )}
+                                    >
+                                    <Avatar className="h-20 w-20">
+                                        <AvatarImage src={avatar.imageUrl} alt={avatar.description} />
+                                        <AvatarFallback>{avatar.id.slice(-1)}</AvatarFallback>
+                                    </Avatar>
+                                    </button>
+                                ))}
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <Button type="submit" disabled={isLoading}>
                       {isLoading ? 'Saving...' : 'Save Changes'}
                     </Button>

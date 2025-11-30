@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Logo } from '@/components/icons'
 import { useToast } from '@/hooks/use-toast'
+import { PlaceHolderImages } from '@/lib/placeholder-images'
 
 export default function RegisterPage() {
   const [name, setName] = useState('')
@@ -36,6 +37,8 @@ export default function RegisterPage() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
+      
+      const defaultAvatar = PlaceHolderImages.find(p => p.id === 'avatar-1');
 
       const userDocRef = doc(firestore, 'users', user.uid)
       setDocumentNonBlocking(userDocRef, {
@@ -43,6 +46,7 @@ export default function RegisterPage() {
         name: name,
         email: user.email,
         registrationDate: serverTimestamp(),
+        avatarUrl: defaultAvatar?.imageUrl || '',
       }, { merge: true })
 
       router.push('/')
